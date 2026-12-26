@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d1c">
+<title>GameArena | Play. Compete. Climb. Win.</title>
+<meta name="description" content="GameArena brings African mobile and PC gamers together for tournaments, competition, gaming communities and live streams.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080d1c;color:#fff;line-height:1.6}
+header{background:#10182b;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;border-bottom:1px solid #26334d}
+.logo{font-size:23px;font-weight:900;color:#fff}
+.logo span{color:#ffb21c}
+nav{display:flex;gap:22px;align-items:center}
+nav a{color:#d9e1f3;text-decoration:none;font-size:14px}
+nav a:hover{color:#ffb21c}
+.menu{display:none;background:none;border:0;color:white;font-size:26px}
+.hero{padding:85px 7%;text-align:center;background:radial-gradient(ellipse at top,#243e70,#080d1c 70%)}
+.tag{color:#ffb21c;font-weight:bold;letter-spacing:3px;font-size:12px}
+.hero h1{font-size:clamp(38px,8vw,68px);line-height:1.1;margin:20px auto;max-width:850px}
+.hero h1 span{color:#ffb21c}
+.hero p{color:#bdc9df;max-width:650px;margin:15px auto 28px}
+.btn{display:inline-block;background:#ffb21c;color:#111827;padding:13px 25px;border-radius:7px;text-decoration:none;font-weight:bold;margin:5px}
+.btn.secondary{background:transparent;color:white;border:1px solid #71809e}
+section{padding:60px 7%}
+.section-title{text-align:center;margin-bottom:32px}
+.section-title h2{font-size:30px}
+.section-title p{color:#aab7ce}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:#121d32;border:1px solid #293955;border-radius:13px;padding:23px}
+.card .emoji{font-size:34px}
+.card h3{margin:10px 0 5px}
+.card p{font-size:14px;color:#aebbd1}
+.card a{display:inline-block;color:#ffb21c;text-decoration:none;margin-top:13px;font-weight:bold}
+.games{background:#0d1425}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.step{background:#121d32;padding:22px;border-radius:12px}
+.number{color:#ffb21c;font-size:26px;font-weight:bold}
+.notice{background:#17243a;border-left:4px solid #ffb21c;padding:18px;border-radius:8px;color:#cbd6e8;margin-top:25px}
+footer{text-align:center;padding:30px 6%;background:#050914;color:#91a0ba;font-size:13px}
+@media(max-width:650px){
+.menu{display:block}
+nav{display:none;position:absolute;top:65px;left:0;width:100%;background:#10182b;padding:20px;flex-direction:column}
+nav.show{display:flex}
+.hero{padding:65px 6%}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🎮 GAME<span>ARENA</span></div>
+ <button class="menu" onclick="toggleMenu()">☰</button>
+ <nav id="nav">
+  <a href="#home" onclick="closeMenu()">Home</a>
+  <a href="#games" onclick="closeMenu()">Games</a>
+  <a href="#tournaments" onclick="closeMenu()">Tournaments</a>
+  <a href="#streams" onclick="closeMenu()">Live Arena</a>
+  <a href="#about" onclick="closeMenu()">About</a>
+ </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="tag">AFRICA'S GAMING COMMUNITY</div>
+ <h1>PLAY. COMPETE.<br><span>CLIMB. WIN.</span></h1>
+ <p>One arena. Different games. Countless challengers. Join a growing community of mobile and PC gamers across Africa.</p>
+ <a class="btn" href="#games">Explore Games</a>
+ <a class="btn secondary" href="#tournaments">Discover Tournaments</a>
+</section>
+
+<section id="games">
+ <div class="section-title">
+  <h2>Choose Your Game</h2>
+  <p>Your next competition starts here.</p>
+ </div>
+ <div class="cards">
+  <div class="card"><div class="emoji">🔫</div><h3>Call of Duty Mobile</h3><p>Connect with CODM players and compete in community tournaments.</p><a href="#tournaments">Explore →</a></div>
+  <div class="card"><div class="emoji">⚽</div><h3>eFootball</h3><p>Bring your football skills to the arena and challenge other players.</p><a href="#tournaments">Explore →</a></div>
+  <div class="card"><div class="emoji">🔥</div><h3>Free Fire</h3><p>Find competitors and take part in Free Fire events.</p><a href="#tournaments">Explore →</a></div>
+  <div class="card"><div class="emoji">🏃</div><h3>Subway Surfers</h3><p>Compete through score-based challenges and climb the leaderboard.</p><a href="#tournaments">Explore →</a></div>
+  <div class="card"><div class="emoji">🛕</div><h3>Temple Run</h3><p>Test your distance and score against other runners.</p><a href="#tournaments">Explore →</a></div>
+  <div class="card"><div class="emoji">🚙</div><h3>Hill Climb Racing</h3><p>Show your driving skills in community score challenges.</p><a href="#tournaments">Explore →</a></div>
+ </div>
+</section>
+
+<section class="games" id="tournaments">
+ <div class="section-title">
+  <h2>Tournaments & Challenges</h2>
+  <p>Find your competition. Prove your skills.</p>
+ </div>
+ <div class="cards">
+  <div class="card"><div class="emoji">🏆</div><h3>Gaming Tournaments</h3><p>Discover organised competitions across supported games.</p></div>
+  <div class="card"><div class="emoji">⚔️</div><h3>Player Challenges</h3><p>Connect with other gamers and arrange competitive matches.</p></div>
+  <div class="card"><div class="emoji">📊</div><h3>Leaderboards</h3><p>Track scores, rankings and your progress.</p></div>
+ </div>
+ <div class="notice">Tournament registration and match features are coming soon. GameArena will launch with free community competitions. Any real-money wagering or betting features will require the appropriate legal approvals first.</div>
+</section>
+
+<section id="streams">
+ <div class="section-title">
+  <h2>🎥 Live Arena</h2>
+  <p>Watch gamers compete and connect with the gaming community.</p>
+ </div>
+ <div class="cards">
+  <div class="card"><div class="emoji">📺</div><h3>Live Gaming Streams</h3><p>Watch participating gamers through supported streaming platforms.</p></div>
+  <div class="card"><div class="emoji">🎮</div><h3>Stream Your Matches</h3><p>Share your gaming streams with the GameArena community.</p></div>
+ </div>
+ <div class="notice">Live streaming integrations are under development.</div>
+</section>
+
+<section class="games" id="about">
+ <div class="section-title">
+  <h2>How GameArena Works</h2>
+  <p>Three steps to enter the arena.</p>
+ </div>
+ <div class="steps">
+  <div class="step"><div class="number">01</div><h3>Join the Community</h3><p>Create your gamer profile when registration opens.</p></div>
+  <div class="step"><div class="number">02</div><h3>Find Your Competition</h3><p>Explore games, tournaments and player challenges.</p></div>
+  <div class="step"><div class="number">03</div><h3>Compete & Climb</h3><p>Play, submit results and rise through the rankings.</p></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="logo">🎮 GAME<span>ARENA</span></div>
+ <p>Play. Compete. Climb. Win.</p>
+ <p>Connecting gamers across Africa and beyond.</p>
+ <p>© 2026 GameArena. All rights reserved.</p>
+</footer>
+
+<script>
+function toggleMenu(){
+ document.getElementById("nav").classList.toggle("show");
+}
+function closeMenu(){
+ document.getElementById("nav").classList.remove("show");
+}
+</script>
+</body>
+</html>
