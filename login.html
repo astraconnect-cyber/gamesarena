@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameArena | Gamer Login</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ min-height:100vh;display:flex;align-items:center;justify-content:center;
+ padding:20px;background:radial-gradient(ellipse at top,#29204d,#080914 70%);
+ color:white;font-family:Arial,sans-serif
+}
+.container{
+ width:100%;max-width:430px;padding:35px 28px;
+ background:linear-gradient(145deg,#191d35,#101323);
+ border:1px solid #ffffff19;border-radius:18px;
+ box-shadow:0 25px 70px #0009
+}
+.logo{text-align:center;font-size:28px;font-weight:950}
+.logo span{color:#ff9d24}
+.subtitle{text-align:center;color:#aab2ca;font-size:12px;letter-spacing:2px;margin:9px 0 30px}
+h2{font-size:24px;margin-bottom:8px}
+.desc{font-size:13px;color:#9da7c0;margin-bottom:25px}
+label{display:block;font-size:12px;font-weight:bold;margin:17px 0 8px}
+input{
+ width:100%;padding:15px;border-radius:8px;
+ background:#0b1020;border:1px solid #343d5b;
+ color:white;font-size:14px;outline:none
+}
+input:focus{border-color:#9b70ff}
+button{
+ width:100%;margin-top:25px;padding:15px;
+ background:linear-gradient(135deg,#ffb13b,#ff791c);
+ border:1px solid #ffffff55;border-radius:9px;
+ font-size:14px;font-weight:900;color:#17101a;
+ box-shadow:0 5px 0 #9b4316,0 10px 25px #ff841c35;
+ cursor:pointer
+}
+button:disabled{opacity:.6}
+.message{text-align:center;font-size:13px;margin-top:17px;line-height:1.6}
+.links{text-align:center;font-size:13px;color:#aab2ca;margin-top:23px;line-height:2.2}
+a{color:#ffb13b;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="logo">🎮 GAME<span>ARENA</span></div>
+<div class="subtitle">PLAY. COMPETE. CLIMB. WIN.</div>
+
+<h2>Welcome Back, Gamer!</h2>
+<p class="desc">Sign in and get back into the arena.</p>
+
+<form id="loginForm">
+<label>Email Address</label>
+<input type="email" id="email" placeholder="Enter your email" required>
+
+<label>Password</label>
+<input type="password" id="password" placeholder="Enter your password" required>
+
+<button type="submit" id="loginButton">ENTER THE ARENA ↗</button>
+<div id="message" class="message"></div>
+</form>
+
+<div class="links">
+New to GameArena? <a href="register.html">Create an account</a>
+<br>
+<a href="index.html">← Back to homepage</a>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+<script>
+const form=document.getElementById("loginForm");
+const message=document.getElementById("message");
+const button=document.getElementById("loginButton");
+
+form.addEventListener("submit",async function(event){
+ event.preventDefault();
+
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+
+ button.disabled=true;
+ button.textContent="SIGNING IN...";
+ message.style.color="#c6b9ff";
+ message.textContent="Checking your account...";
+
+ try{
+  const result=await auth.signInWithEmailAndPassword(email,password);
+
+  message.style.color="#6ee7a0";
+  message.textContent="Login successful! Welcome back.";
+
+  setTimeout(function(){
+   window.location.href="index.html";
+  },1200);
+
+ }catch(error){
+  const errors={
+   "auth/user-not-found":"No account found with this email.",
+   "auth/wrong-password":"Incorrect email or password.",
+   "auth/invalid-credential":"Incorrect email or password.",
+   "auth/invalid-email":"Please enter a valid email.",
+   "auth/too-many-requests":"Too many attempts. Try again later.",
+   "auth/network-request-failed":"Check your internet connection."
+  };
+
+  message.style.color="#ff7777";
+  message.textContent=errors[error.code]||"Login failed: "+error.message;
+
+ }finally{
+  button.disabled=false;
+  button.textContent="ENTER THE ARENA ↗";
+ }
+});
+</script>
+</body>
+</html>
