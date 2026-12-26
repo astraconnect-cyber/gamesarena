@@ -234,14 +234,17 @@ footer a:hover{color:var(--orange)}
 <body>
 <header>
  <a class="logo" href="#home">GAME<span>ARENA</span><small>AFRICA'S GAMING DESTINATION</small></a>
- <button class="menu-btn" onclick="toggleMenu()" aria-label="Open menu">☰</button>
- <nav id="nav">
+ <button class="menu-btn" onclick="toggleMenu()" aria-label="Open menu">☰</button> 
+<nav id="nav">
   <a href="#home" onclick="closeMenu()">Home</a>
   <a href="#games" onclick="closeMenu()">Games</a>
   <a href="#tournaments" onclick="closeMenu()">Tournaments</a>
   <a href="#streams" onclick="closeMenu()">Live Arena</a>
   <a href="#leaderboard" onclick="closeMenu()">Leaderboard</a>
- </nav>
+  <a href="login.html">Login</a>
+  <a href="register.html" class="nav-btn">Create Account ↗</a>
+</nav>
+  
  <a class="nav-btn" href="#join">JOIN THE ARENA ↗</a>
 </header>
 
@@ -349,20 +352,13 @@ footer a:hover{color:var(--orange)}
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 
-<!-- Mobile navigation -->
 <script>
 function toggleMenu() {
-    const nav = document.getElementById("nav");
-    if (nav) {
-        nav.classList.toggle("show");
-    }
+  document.getElementById("nav").classList.toggle("show");
 }
 
 function closeMenu() {
-    const nav = document.getElementById("nav");
-    if (nav) {
-        nav.classList.remove("show");
-    }
+  document.getElementById("nav").classList.remove("show");
 }
 </script>
 </body>
