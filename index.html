@@ -342,17 +342,28 @@ footer a:hover{color:var(--orange)}
  <div class="copyright">© 2026 GameArena. All rights reserved.</div>
 </footer>
 
-<script>
-function toggleMenu(){
- document.getElementById("nav").classList.toggle("show");
-}
-function closeMenu(){
- document.getElementById("nav").classList.remove("show");
-}
- <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+
+<!-- Firebase scripts -->
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+
+<!-- Mobile navigation -->
+<script>
+function toggleMenu() {
+    const nav = document.getElementById("nav");
+    if (nav) {
+        nav.classList.toggle("show");
+    }
+}
+
+function closeMenu() {
+    const nav = document.getElementById("nav");
+    if (nav) {
+        nav.classList.remove("show");
+    }
+}
 </script>
 </body>
 </html>
