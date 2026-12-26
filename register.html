@@ -162,11 +162,10 @@ form.addEventListener("submit", async function(event){
  message.style.color="#c6b9ff";
  message.textContent="Please wait while we create your account...";
 
- try{
-  const result = await auth.createUserWithEmailAndPassword(email,password);
+ try;{const result = await window.auth.createUserWithEmailAndPassword(email,password);
   const user = result.user;
 
-  await db.collection("users").doc(user.uid).set({
+await window.db.collection("users").doc(user.uid).set({
    uid:user.uid,
    username:username,
    email:email,
