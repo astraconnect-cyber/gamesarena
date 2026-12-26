@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join GameArena | Create Gamer Account</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:radial-gradient(ellipse at top,#25204a,#080914 65%);
+ color:#fff;font-family:Arial,sans-serif;
+ min-height:100vh;padding:25px 15px;
+ display:flex;align-items:center;justify-content:center;
+}
+.container{
+ width:100%;max-width:490px;
+ background:linear-gradient(145deg,#191d35,#101323);
+ border:1px solid #ffffff19;border-radius:18px;
+ padding:32px;box-shadow:0 25px 70px #0009;
+}
+.logo{text-align:center;font-size:27px;font-weight:950}
+.logo span{color:#ff9d24}
+.subtitle{text-align:center;color:#aab2ca;font-size:13px;margin:10px 0 25px}
+h2{font-size:22px;margin-bottom:7px}
+.desc{color:#9da7c0;font-size:13px;margin-bottom:23px}
+label{display:block;font-size:12px;font-weight:bold;margin:15px 0 7px}
+input,select{
+ width:100%;padding:14px;border-radius:8px;
+ background:#0b1020;border:1px solid #343d5b;
+ color:white;font-size:14px;outline:none;
+}
+input:focus,select:focus{border-color:#9b70ff}
+select option{background:#101323}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.game{
+ display:flex;align-items:center;gap:8px;
+ background:#0b1020;border:1px solid #343d5b;
+ padding:11px;border-radius:8px;font-size:12px;
+}
+.game input{width:auto;accent-color:#9b70ff}
+button{
+ width:100%;margin-top:25px;padding:15px;
+ background:linear-gradient(135deg,#ffb13b,#ff791c);
+ border:1px solid #ffffff55;border-radius:9px;
+ font-size:14px;font-weight:900;color:#17101a;
+ box-shadow:0 5px 0 #9b4316,0 10px 25px #ff841c35;
+ cursor:pointer;transition:.2s;
+}
+button:hover{transform:translateY(-2px)}
+button:disabled{opacity:.6;cursor:wait}
+.message{margin-top:16px;text-align:center;font-size:13px;line-height:1.6}
+.login{text-align:center;color:#aab2ca;font-size:13px;margin-top:20px}
+.login a{color:#ffb13b;text-decoration:none;font-weight:bold}
+.back{text-align:center;margin-top:22px;font-size:12px}
+.back a{color:#aab2ca;text-decoration:none}
+@media(max-width:420px){.container{padding:23px 18px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="logo">🎮 GAME<span>ARENA</span></div>
+<p class="subtitle">PLAY. COMPETE. CLIMB. WIN.</p>
+
+<h2>Create Your Gamer Account</h2>
+<p class="desc">Join the arena and get ready to compete.</p>
+
+<form id="registerForm">
+
+<label for="username">Gamer Username</label>
+<input id="username" type="text" placeholder="Choose your gaming name" minlength="3" maxlength="20" required>
+
+<label for="email">Email Address</label>
+<input id="email" type="email" placeholder="Enter your email" required>
+
+<label for="password">Password</label>
+<input id="password" type="password" placeholder="At least 6 characters" minlength="6" required>
+
+<label for="country">Country</label>
+<select id="country" required>
+<option value="">Select your country</option>
+<option>Nigeria</option>
+<option>Ghana</option>
+<option>Kenya</option>
+<option>South Africa</option>
+<option>Uganda</option>
+<option>Tanzania</option>
+<option>Rwanda</option>
+<option>Cameroon</option>
+<option>Senegal</option>
+<option>Egypt</option>
+<option>Ethiopia</option>
+<option>Other</option>
+</select>
+
+<label for="platform">Gaming Platform</label>
+<select id="platform" required>
+<option value="">Choose your platform</option>
+<option value="Mobile">Mobile</option>
+<option value="PC">PC</option>
+<option value="Both">Both Mobile and PC</option>
+</select>
+
+<label>Choose Your Favourite Games</label>
+<div class="games">
+<label class="game"><input type="checkbox" name="games" value="Call of Duty Mobile"> COD Mobile</label>
+<label class="game"><input type="checkbox" name="games" value="eFootball"> eFootball</label>
+<label class="game"><input type="checkbox" name="games" value="Free Fire"> Free Fire</label>
+<label class="game"><input type="checkbox" name="games" value="Subway Surfers"> Subway Surfers</label>
+<label class="game"><input type="checkbox" name="games" value="Temple Run"> Temple Run</label>
+<label class="game"><input type="checkbox" name="games" value="Hill Climb Racing"> Hill Climb Racing</label>
+</div>
+
+<button id="registerButton" type="submit">CREATE MY ACCOUNT ↗</button>
+<div id="message" class="message"></div>
+
+</form>
+
+<div class="login">Already have an account? <a href="login.html">Log in</a></div>
+<div class="back"><a href="index.html">← Back to GameArena homepage</a></div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+<script>
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const button = document.getElementById("registerButton");
+
+form.addEventListener("submit", async function(event){
+ event.preventDefault();
+
+ const username = document.getElementById("username").value.trim();
+ const email = document.getElementById("email").value.trim().toLowerCase();
+ const password = document.getElementById("password").value;
+ const country = document.getElementById("country").value;
+ const platform = document.getElementById("platform").value;
+
+ const games = Array.from(
+  document.querySelectorAll('input[name="games"]:checked')
+ ).map(item => item.value);
+
+ if(username.length < 3){
+  message.style.color="#ff7777";
+  message.textContent="Username must contain at least 3 characters.";
+  return;
+ }
+
+ if(games.length === 0){
+  message.style.color="#ff7777";
+  message.textContent="Please select at least one favourite game.";
+  return;
+ }
+
+ button.disabled = true;
+ button.textContent = "CREATING ACCOUNT...";
+ message.style.color="#c6b9ff";
+ message.textContent="Please wait while we create your account...";
+
+ try{
+  const result = await auth.createUserWithEmailAndPassword(email,password);
+  const user = result.user;
+
+  await db.collection("users").doc(user.uid).set({
+   uid:user.uid,
+   username:username,
+   email:email,
+   country:country,
+   platform:platform,
+   games:games,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  message.style.color="#6ee7a0";
+  message.textContent="Account created successfully! Welcome to GameArena.";
+
+  setTimeout(function(){
+   window.location.href="index.html";
+  },2000);
+
+ }catch(error){
+  console.error(error);
+
+  const messages = {
+   "auth/email-already-in-use":"This email already has a GameArena account.",
+   "auth/invalid-email":"Please enter a valid email address.",
+   "auth/weak-password":"Your password is too weak. Use at least 6 characters.",
+   "auth/network-request-failed":"Network problem. Check your internet connection.",
+   "permission-denied":"Profile saving was blocked by database security rules."
+  };
+
+  message.style.color="#ff7777";
+  message.textContent=messages[error.code] || "Registration failed: "+error.message;
+
+ }finally{
+  button.disabled = false;
+  button.textContent = "CREATE MY ACCOUNT ↗";
+ }
+});
+</script>
+</body>
+</html>
