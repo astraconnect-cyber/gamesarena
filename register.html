@@ -161,9 +161,13 @@ form.addEventListener("submit", async function(event){
  button.textContent = "CREATING ACCOUNT...";
  message.style.color="#c6b9ff";
  message.textContent="Please wait while we create your account...";
-
+if (!window.auth || !window.db) {
+  message.style.color = "#ff7777";
+  message.textContent = "Firebase is not connected. Please refresh.";
+  button.disabled = false;
+  return;
+   }
  try;{const result = await window.auth.createUserWithEmailAndPassword(email,password);
-  const user = result.user;
 
 await window.db.collection("users").doc(user.uid).set({
    uid:user.uid,
