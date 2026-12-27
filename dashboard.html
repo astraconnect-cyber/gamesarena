@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameArena | Player Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#090817;
+ color:white;
+ min-height:100vh;
+}
+header{
+ background:#141126;
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #292344;
+}
+.logo{font-size:23px;font-weight:bold;color:#b58aff}
+.logout{
+ background:#ff6b35;color:white;border:0;
+ padding:10px 15px;border-radius:8px;
+ font-weight:bold;
+}
+main{max-width:1100px;margin:auto;padding:25px 18px}
+.welcome{
+ background:linear-gradient(120deg,#44208b,#17102e);
+ padding:28px;border-radius:18px;margin-bottom:25px;
+}
+.welcome h1{font-size:27px;margin-bottom:10px}
+.welcome p{color:#d4c8f5;line-height:1.6}
+.section-title{font-size:20px;margin:25px 0 15px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:14px;
+}
+.card{
+ background:#171429;
+ border:1px solid #30284d;
+ padding:20px;border-radius:14px;
+}
+.card h3{font-size:25px;color:#b58aff;margin-bottom:8px}
+.card p{color:#b9b4cc;font-size:14px}
+.profile p{margin:12px 0;color:#ddd}
+.action{
+ display:block;text-decoration:none;
+ background:#201a39;border:1px solid #493773;
+ padding:17px;border-radius:12px;
+ color:white;font-weight:bold;margin-bottom:12px;
+}
+.action span{color:#b58aff;margin-right:8px}
+.empty{
+ background:#171429;padding:25px;border-radius:14px;
+ color:#c5bfd8;line-height:1.7;
+}
+footer{text-align:center;padding:30px;color:#77718d}
+#message{color:#ff8c8c;margin:15px 0}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🎮 GameArena</div>
+ <button class="logout" onclick="logout()">Log Out</button>
+</header>
+
+<main>
+ <section class="welcome">
+  <h1>Welcome, <span id="username">Player</span>!</h1>
+  <p>Your gaming journey starts here. Discover tournaments, compete and climb the leaderboard.</p>
+ </section>
+
+ <p id="message">Loading your player profile...</p>
+
+ <h2 class="section-title">Your Gaming Overview</h2>
+ <div class="grid">
+  <div class="card">
+   <h3 id="gameCount">0</h3>
+   <p>Favourite Games</p>
+  </div>
+  <div class="card">
+   <h3>0</h3>
+   <p>Joined Tournaments</p>
+  </div>
+  <div class="card">
+   <h3>0</h3>
+   <p>Victories</p>
+  </div>
+ </div>
+
+ <h2 class="section-title">Your Profile</h2>
+ <div class="card profile">
+  <p><strong>Username:</strong> <span id="profileName">Loading...</span></p>
+  <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
+  <p><strong>Country:</strong> <span id="profileCountry">Loading...</span></p>
+  <p><strong>Platform:</strong> <span id="profilePlatform">Loading...</span></p>
+  <p><strong>Favourite games:</strong> <span id="profileGames">Loading...</span></p>
+ </div>
+
+ <h2 class="section-title">Explore GameArena</h2>
+ <a class="action" href="index.html#games"><span>🎮</span> Explore Games</a>
+ <a class="action" href="index.html#tournaments"><span>🏆</span> Explore Tournaments</a>
+ <a class="action" href="index.html#leaderboard"><span>🥇</span> View Leaderboard</a>
+
+ <h2 class="section-title">Tournament Activity</h2>
+ <div class="empty">
+  You haven't joined any tournaments yet.
+  Tournament participation will appear here when the tournament system is ready.
+ </div>
+</main>
+
+<footer>Connecting gamers. Creating champions. © 2026 GameArena.</footer>
+
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+<script>
+window.auth.onAuthStateChanged(async function(user){
+ if(!user){
+  window.location.href="login.html";
+  return;
+ }
+
+ try{
+  const doc=await window.db.collection("users").doc(user.uid).get();
+
+  if(!doc.exists){
+   document.getElementById("message").textContent=
+    "Your account exists, but your player profile was not found.";
+   return;
+  }
+
+  const data=doc.data();
+  const games=data.games||[];
+
+  document.getElementById("username").textContent=data.username||"Player";
+  document.getElementById("profileName").textContent=data.username||"Not set";
+  document.getElementById("profileEmail").textContent=user.email||"Not set";
+  document.getElementById("profileCountry").textContent=data.country||"Not set";
+  document.getElementById("profilePlatform").textContent=data.platform||"Not set";
+  document.getElementById("profileGames").textContent=games.join(", ")||"None";
+  document.getElementById("gameCount").textContent=games.length;
+  document.getElementById("message").textContent="Your profile is ready!";
+ }catch(error){
+  console.error(error);
+  document.getElementById("message").textContent=
+   "Unable to load your profile. Please refresh.";
+ }
+});
+
+async function logout(){
+ try{
+  await window.auth.signOut();
+  window.location.href="login.html";
+ }catch(error){
+  alert("Unable to log out. Please try again.");
+ }
+}
+</script>
+
+</body>
+</html>
