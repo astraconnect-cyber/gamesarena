@@ -92,10 +92,15 @@ form.addEventListener("submit",async function(event){
  button.textContent="SIGNING IN...";
  message.style.color="#c6b9ff";
  message.textContent="Checking your account...";
-
+ if (!window.auth) {
+  message.style.color="#ff7777";
+  message.textContent="Firebase is not connected. Please refresh.";
+  button.disabled=false;
+  button.textContent="ENTER THE ARENA ↗";
+  return;
+ }
  try{
-  const result=await auth.signInWithEmailAndPassword(email,password);
-
+  const result=await window.auth.signInWithEmailAndPassword(email,password);
   message.style.color="#6ee7a0";
   message.textContent="Login successful! Welcome back.";
 
