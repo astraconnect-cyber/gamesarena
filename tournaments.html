@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameArena | Tournaments</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#090817;color:white}
+header{background:#141126;padding:18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30284d}
+.logo{font-size:22px;font-weight:bold;color:#b58aff}
+header a{color:white;text-decoration:none}
+main{max-width:1100px;margin:auto;padding:25px 18px}
+.hero{background:linear-gradient(120deg,#48218e,#17102e);padding:28px;border-radius:18px;margin-bottom:25px}
+.hero h1{font-size:29px;margin-bottom:12px}
+.hero p{color:#d4c8f5;line-height:1.6}
+.heading{font-size:22px;margin:28px 0 16px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.filters button{background:#171429;color:white;border:1px solid #493773;padding:11px 16px;border-radius:9px}
+.filters button.active{background:#7540c5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#171429;border:1px solid #30284d;border-radius:15px;padding:20px}
+.tag{display:inline-block;background:#34205b;color:#d6baff;padding:6px 10px;border-radius:20px;font-size:12px;margin-bottom:14px}
+.card h3{font-size:21px;margin-bottom:12px}
+.details{color:#c6bfd9;line-height:1.9;font-size:14px;margin-bottom:16px}
+.join{width:100%;background:linear-gradient(90deg,#8b45ed,#ff762e);border:0;padding:13px;border-radius:9px;color:white;font-weight:bold;font-size:15px}
+.join:disabled{opacity:.55}
+#message{color:#c9b4ff;margin:15px 0;line-height:1.6}
+.empty{background:#171429;padding:25px;border-radius:14px;color:#c6bfd9;line-height:1.7}
+footer{text-align:center;padding:30px;color:#77718d}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">🎮 GameArena</div>
+ <a href="dashboard.html">My Dashboard</a>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>🏆 Enter the Arena</h1>
+  <p>Discover competitions, challenge other gamers and fight your way to the top. Your next victory starts here!</p>
+ </section>
+
+ <h2 class="heading">Available Tournaments</h2>
+ <div class="filters">
+  <button class="active" onclick="filterGames('All',this)">All Games</button>
+  <button onclick="filterGames('COD Mobile',this)">COD Mobile</button>
+  <button onclick="filterGames('eFootball',this)">eFootball</button>
+  <button onclick="filterGames('Free Fire',this)">Free Fire</button>
+ </div>
+
+ <p id="message">Loading approved tournaments...</p>
+ <div class="grid" id="tournamentList"></div>
+</main>
+
+<footer>Connecting gamers. Creating champions. © 2026 GameArena.</footer>
+
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+<script>
+let allTournaments=[];
+let selectedGame="All";
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+function showDate(value){
+ if(!value)return "To be announced";
+ let date=value.toDate?value.toDate():new Date(value);
+ if(isNaN(date.getTime()))return "To be announced";
+ return date.toLocaleString();
+}
+
+function filterGames(game,button){
+ selectedGame=game;
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ displayTournaments();
+}
+
+function displayTournaments(){
+ const list=document.getElementById("tournamentList");
+ const message=document.getElementById("message");
+
+ const items=allTournaments.filter(t=>
+  selectedGame==="All"||t.game===selectedGame
+ );
+
+ list.innerHTML="";
+
+ if(items.length===0){
+  message.textContent="";
+  list.innerHTML='<div class="empty">No approved tournaments are available in this category yet. Check back soon!</div>';
+  return;
+ }
+
+ message.textContent=items.length+" tournament(s) available.";
+
+ items.forEach(item=>{
+  const t=item.data;
+  const card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`
+   <span class="tag">${safe(t.game||"Gaming tournament")}</span>
+   <h3>${safe(t.title||"Untitled Tournament")}</h3>
+   <div class="details">
+    <p>🎮 Platform: ${safe(t.platform||"To be announced")}</p>
+    <p>🏆 Prize: ${safe(t.prize||"To be announced")}</p>
+    <p>💰 Entry fee: ${safe(t.entryFee??"Free")}</p>
+    <p>📅 Start: ${safe(showDate(t.startDate))}</p>
+    <p>👥 Slots: ${safe(t.slots||"To be announced")}</p>
+    <p>${safe(t.description||"Join this tournament and compete!")}</p>
+   </div>
+   <button class="join" onclick="joinTournament('${safe(item.id)}',this)">JOIN TOURNAMENT</button>
+  `;
+  list.appendChild(card);
+ });
+}
+
+async function joinTournament(tournamentId,button){
+ const user=window.auth.currentUser;
+
+ if(!user){
+  window.location.href="login.html";
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="REGISTERING...";
+
+ try{
+  const tournamentRef=window.db.collection("tournaments").doc(tournamentId);
+  const tournament=await tournamentRef.get();
+
+  if(!tournament.exists||tournament.data().status!=="approved"){
+   throw new Error("This tournament is no longer available.");
+  }
+
+  const profile=await window.db.collection("users").doc(user.uid).get();
+  const username=profile.exists?(profile.data().username||"Player"):"Player";
+
+  const participantRef=tournamentRef.collection("participants").doc(user.uid);
+  const existing=await participantRef.get();
+
+  if(existing.exists){
+   button.textContent="ALREADY REGISTERED ✓";
+   return;
+  }
+
+  await participantRef.set({
+   uid:user.uid,
+   username:username,
+   email:user.email||"",
+   joinedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  button.textContent="REGISTERED ✓";
+  alert("You have successfully joined the tournament!");
+
+ }catch(error){
+  console.error(error);
+  alert(error.message||"Registration failed. Please try again.");
+  button.disabled=false;
+  button.textContent="JOIN TOURNAMENT";
+ }
+}
+
+window.auth.onAuthStateChanged(function(){
+ window.db.collection("tournaments")
+  .where("status","==","approved")
+  .onSnapshot(snapshot=>{
+   allTournaments=snapshot.docs.map(doc=>({
+    id:doc.id,
+    data:doc.data()
+   }));
+   displayTournaments();
+  },error=>{
+   console.error(error);
+   document.getElementById("message").textContent=
+    "Unable to load tournaments. Check your Firebase permissions.";
+  });
+});
+</script>
+</body>
+</html>
