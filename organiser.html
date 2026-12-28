@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameArena | Organiser Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#090817;color:white}
+header{background:#141126;padding:18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30284d}
+.logo{font-size:21px;font-weight:bold;color:#b58aff}
+header a{color:white;text-decoration:none}
+main{max-width:750px;margin:auto;padding:25px 18px}
+.hero{background:linear-gradient(120deg,#48218e,#17102e);padding:25px;border-radius:16px;margin-bottom:25px}
+.hero h1{margin-bottom:10px}
+.hero p{color:#d4c8f5;line-height:1.6}
+.panel{background:#171429;border:1px solid #30284d;padding:22px;border-radius:15px}
+h2{font-size:21px;margin-bottom:20px}
+label{display:block;margin:16px 0 8px;font-size:14px;color:#ddd}
+input,select,textarea{width:100%;padding:13px;background:#0e0c1c;border:1px solid #40365e;border-radius:8px;color:white;font-size:15px}
+textarea{min-height:100px;resize:vertical}
+button{width:100%;padding:14px;margin-top:20px;background:linear-gradient(90deg,#8b45ed,#ff762e);border:0;border-radius:9px;color:white;font-weight:bold;font-size:15px}
+button:disabled{opacity:.5}
+#message{margin:15px 0;line-height:1.6;color:#c9b4ff}
+.note{background:#211b38;padding:14px;border-radius:9px;color:#c9b4ff;font-size:13px;line-height:1.6;margin-top:18px}
+footer{text-align:center;padding:30px;color:#77718d}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">🎮 GameArena</div>
+ <a href="dashboard.html">Player Dashboard</a>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>🏆 Organiser Dashboard</h1>
+  <p>Create exciting gaming competitions and bring players together. All tournaments require admin approval before publication.</p>
+ </section>
+
+ <section class="panel">
+  <h2>Submit a Tournament</h2>
+  <p id="message">Checking organiser access...</p>
+
+  <form id="tournamentForm" hidden>
+   <label for="title">Tournament Name</label>
+   <input id="title" maxlength="80" required placeholder="e.g. GameArena Championship">
+
+   <label for="game">Game</label>
+   <select id="game" required>
+    <option value="">Choose a game</option>
+    <option>COD Mobile</option>
+    <option>eFootball</option>
+    <option>Free Fire</option>
+    <option>PUBG Mobile</option>
+    <option>Mobile Legends</option>
+    <option>Other</option>
+   </select>
+
+   <label for="platform">Platform</label>
+   <select id="platform" required>
+    <option value="">Choose platform</option>
+    <option>Android</option>
+    <option>iOS</option>
+    <option>PC</option>
+    <option>Console</option>
+    <option>Cross-platform</option>
+   </select>
+
+   <label for="prize">Prize Description</label>
+   <input id="prize" maxlength="100" required placeholder="e.g. ₦50,000">
+
+   <label for="entryFee">Entry Fee (enter 0 for free)</label>
+   <input id="entryFee" type="number" min="0" step="0.01" required value="0">
+
+   <label for="startDate">Tournament Start Date and Time</label>
+   <input id="startDate" type="datetime-local" required>
+
+   <label for="slots">Maximum Number of Players</label>
+   <input id="slots" type="number" min="2" max="10000" required placeholder="e.g. 32">
+
+   <label for="description">Tournament Description</label>
+   <textarea id="description" maxlength="1000" required placeholder="Explain the tournament rules and format..."></textarea>
+
+   <button id="submitButton" type="submit">SUBMIT FOR ADMIN APPROVAL</button>
+  </form>
+
+  <div class="note">
+   <strong>Approval policy:</strong> Submitted tournaments are marked pending. They will not appear on the public tournament page until an administrator approves them.
+  </div>
+ </section>
+</main>
+
+<footer>Connecting gamers. Creating champions. © 2026 GameArena.</footer>
+
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+<script>
+const form=document.getElementById("tournamentForm");
+const message=document.getElementById("message");
+const submitButton=document.getElementById("submitButton");
+
+let currentUser=null;
+let organiserName="Organiser";
+
+window.auth.onAuthStateChanged(async function(user){
+ currentUser=user;
+
+ if(!user){
+  window.location.href="login.html";
+  return;
+ }
+
+ try{
+  const access=await window.db.collection("organisers").doc(user.uid).get();
+
+  if(!access.exists||access.data().status!=="active"){
+   message.textContent="Organiser access has not been approved for this account yet. Please contact a GameArena administrator.";
+   return;
+  }
+
+  organiserName=access.data().name||"Organiser";
+  message.textContent="Organiser access verified. You can submit tournaments.";
+  form.hidden=false;
+
+ }catch(error){
+  console.error(error);
+  message.textContent="Unable to verify organiser access. Please try again.";
+ }
+});
+
+form.addEventListener("submit",async function(event){
+ event.preventDefault();
+
+ if(!currentUser)return;
+
+ submitButton.disabled=true;
+ submitButton.textContent="SUBMITTING...";
+
+ try{
+  const startValue=document.getElementById("startDate").value;
+  const startDate=new Date(startValue);
+
+  if(!startValue||isNaN(startDate.getTime())||startDate<=new Date()){
+   throw new Error("Please choose a valid future tournament date.");
+  }
+
+  const slots=Number(document.getElementById("slots").value);
+  const entryFee=Number(document.getElementById("entryFee").value);
+
+  if(!Number.isInteger(slots)||slots<2){
+   throw new Error("Enter at least 2 player slots.");
+  }
+
+  if(!Number.isFinite(entryFee)||entryFee<0){
+   throw new Error("Enter a valid entry fee.");
+  }
+
+  // Verify organiser access again before submission.
+  const access=await window.db.collection("organisers").doc(currentUser.uid).get();
+
+  if(!access.exists||access.data().status!=="active"){
+   throw new Error("Your organiser access is not active.");
+  }
+
+  await window.db.collection("tournaments").add({
+   title:document.getElementById("title").value.trim(),
+   game:document.getElementById("game").value,
+   platform:document.getElementById("platform").value,
+   prize:document.getElementById("prize").value.trim(),
+   entryFee:entryFee===0?"Free":String(entryFee),
+   startDate:firebase.firestore.Timestamp.fromDate(startDate),
+   slots:slots,
+   description:document.getElementById("description").value.trim(),
+   status:"pending",
+   createdBy:currentUser.uid,
+   organiserName:organiserName,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  form.reset();
+  document.getElementById("entryFee").value="0";
+  message.textContent="Tournament submitted successfully! It is now waiting for admin approval.";
+  submitButton.textContent="SUBMITTED ✓";
+
+ }catch(error){
+  console.error(error);
+  message.textContent=error.message||"Submission failed. Please try again.";
+  submitButton.disabled=false;
+  submitButton.textContent="SUBMIT FOR ADMIN APPROVAL";
+ }
+});
+</script>
+</body>
+</html>
